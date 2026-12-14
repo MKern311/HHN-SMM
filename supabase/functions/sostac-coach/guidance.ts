@@ -95,17 +95,20 @@ export const GUIDANCE: Record<string, Guidance> = {
     ],
   },
   action: {
-    purpose: 'Who does what and when: presentations, roles, the five-phase timeline (pre-launch, launch, momentum, final push, thank you) and the approval process.',
+    purpose: 'Who does what and when: presentations, roles, the five-phase timeline (pre-launch, launch, momentum, final push, thank you), the approval process and community management (session 12: guidelines, response scheme, crisis and escalation scheme, AI ideas).',
     buildsOn: ['tactics › Campaign Overview and Content Calendar', 'overview › Group Members'],
     criteria: [
       'At least one presenter per presentation; every member appears somewhere.',
       'Every milestone has a phase, a date and an owner.',
       'The timeline plans the mid-campaign dip and the final push before the deadline.',
       'There is a crisis protocol and a response time for comments.',
+      'Community Management: the guidelines fit on one page and avoid the common moderation mistakes; every branch of the general response scheme has a rule (action, who answers, within, template and signature); ten expected messages run through the scheme.',
+      'Three escalation levels each have a person, a way to reach them and a reaction time; five critical comments each have an attitude, a Glasl stage, a level and a reply that lowers the tension.',
     ],
     questions: [
       'What happens in the week after launch when donations slow down?',
       'Who answers a critical comment on a Sunday evening?',
+      'Which of your five critical comments needs level 2 or 3, and does that person know it?',
     ],
   },
   control: {

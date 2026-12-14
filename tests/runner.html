@@ -79,7 +79,8 @@ async function runAll() {
   document.getElementById('out').innerHTML = '';
   const st = document.getElementById('status');
   for (const [name, fn] of [['Saving (v8)', runV8Suite], ['Merge, links, content (v9)', runV9Suite],
-                            ['Rows, connector posts, hints (v10)', runV10Suite], ['Round trip of all fixture plans', roundtrip]]) {
+                            ['Rows, connector posts, hints (v10)', runV10Suite],
+                            ['Community Management (v11)', runV11Suite], ['Round trip of all fixture plans', roundtrip]]) {
     st.textContent = 'running: ' + name + ' …';
     try {
       const r = await fn();

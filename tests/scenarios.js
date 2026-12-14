@@ -1,6 +1,6 @@
 // Scenario tests for the SOSTAC® tool against the fake PostgREST (run from runner.html).
 // Each suite returns {name: true|false|detail}. Suites: runV8Suite (saving), runV9Suite (merge,
-// links, content), runV10Suite (rows, connector posts, hints).
+// links, content), runV10Suite (rows, connector posts, hints), runV11Suite (Community Management).
 window.PAGE = 'build/tool.html';
 window.set = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); };
 window.fresh = async function (code, row) {
@@ -219,5 +219,56 @@ window.runV10Suite = async function () {
   R.hints_clamped = w.document.querySelectorAll('#tab-1 p.hint.clamped').length > 0 && w.document.querySelectorAll('#tab-1 .hint-more').length > 0;
   const w2 = await loadFrame(PAGE + '?' + Date.now() + '#code=Group%2007');
   R.code_prefill = w2.document.getElementById('groupIdInput').value === 'Group 07';
+  return R;
+};
+
+window.runV11Suite = async function () {
+  const R = {};
+  const d = w => w.document;
+  // Community Management (session 12): fields, fixed tables and both row tables save and load
+  let w = await fresh('cm1');
+  set(w, d(w).getElementById('cm-gl-welcome'), 'questions and ideas');
+  set(w, d(w).getElementById('cm-l2-who'), 'Anna (partner NGO)');
+  set(w, d(w).getElementById('cm-c5-text'), 'Show us the figures!');
+  const g = d(w).getElementById('cm-c5-glasl'); g.value = '4'; g.dispatchEvent(new w.Event('change', { bubbles: true }));
+  set(w, d(w).querySelector('#cm-rules input'), 'Negative, facts wrong');
+  const a = d(w).querySelector('#cm-rules select'); a.value = 'correct'; a.dispatchEvent(new w.Event('change', { bubbles: true }));
+  w.addCmRuleRow(); set(w, [...d(w).querySelectorAll('#cm-rules > tr')].slice(-1)[0].querySelector('input'), 'Joker or troll');
+  set(w, d(w).querySelector('#cm-ai textarea'), 'draft replies for More information needed');
+  set(w, d(w).getElementById('cm-cr-holding'), 'We are checking this and will report by 6 pm.');
+  await sleep(3500);
+  const s = srv(w, 'cm1');
+  R.cm_fields_saved = s['cm-gl-welcome'] === 'questions and ideas' && s['cm-l2-who'] === 'Anna (partner NGO)'
+    && s['cm-c5-glasl'] === '4' && s['cm-cr-holding'].startsWith('We are checking');
+  R.cm_rows_saved = (s['__table__cm-rules'] || '').includes('Joker or troll') && /data-rid="cmr-1"/.test(s['__table__cm-rules'] || '')
+    && (s['__table__cm-ai'] || '').includes('More information needed');
+  w = await relogin('cm1');
+  R.cm_reload = d(w).getElementById('cm-c5-glasl').value === '4' && d(w).querySelectorAll('#cm-rules > tr').length === 4
+    && d(w).querySelector('#cm-rules select').value === 'correct' && d(w).getElementById('cm-l2-who').value === 'Anna (partner NGO)';
+  // a team-mate fills another branch row while I fill a critical comment -> merged without asking
+  const r = w.__fake.db()['cm1'];
+  const t = document.createElement('template'); t.innerHTML = r.data['__table__cm-rules'];
+  t.content.querySelector('[data-rid="cmr-2"] input').setAttribute('value', 'Constant whinger (mate)');
+  r.data['__table__cm-rules'] = [...t.content.children].map(x => x.outerHTML).join(''); w.__fake.setRow('cm1', r.data, Date.now() + 1500);
+  set(w, d(w).getElementById('cm-c1-text'), 'Where does my money go?'); await sleep(5000);
+  const s2 = srv(w, 'cm1');
+  R.cm_merge_auto = (s2['__table__cm-rules'] || '').includes('Constant whinger (mate)') && s2['cm-c1-text'] === 'Where does my money go?'
+    && !d(w).getElementById('mergeModal').classList.contains('open');
+  // a v10 plan without the section: nothing written at login, the section starts empty with its starter rows
+  const plans = await (await fetch('fixtures/plans.json', { cache: 'no-store' })).json();
+  w = await fresh('cm2', { data: JSON.parse(JSON.stringify(plans[0].data)), ms: Date.now() });
+  R.cm_old_plan_no_write = w.__fake.log().filter(x => x.m !== 'GET').length === 0
+    && d(w).querySelectorAll('#cm-rules > tr').length === 3 && d(w).querySelectorAll('#cm-ai > tr').length === 3
+    && d(w).getElementById('cm-gl-welcome').value === '';
+  // print: empty starter rows and the empty section are hidden, filled ones stay
+  w = await relogin('cm1');
+  w.prepPrint();
+  R.cm_print = d(w).querySelector('[data-rid="cmr-3"]').classList.contains('hide-print')
+    && !d(w).querySelector('[data-rid="cmr-1"]').classList.contains('hide-print')
+    && !d(w).getElementById('sec-community').classList.contains('hide-print');
+  w.unprepPrint();
+  // the Action phase counts the four new blocks
+  w.updateProgress();
+  R.cm_blocks = (w.phaseStatus().find(p => p.name === 'Action') || {}).total === 8;
   return R;
 };

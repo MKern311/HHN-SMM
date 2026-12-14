@@ -24,7 +24,9 @@ export const CATALOG: Catalog = {
   "tools-create",
   "tools-schedule",
   "tools-analytics",
-  "tools-community"
+  "tools-community",
+  "cm-rules",
+  "cm-ai"
  ],
  "sections": [
   {
@@ -1300,7 +1302,7 @@ export const CATALOG: Catalog = {
        "id": "act-crisis",
        "label": "Crisis Protocol",
        "type": "textarea",
-       "placeholder": "What happens if a post receives negative attention? Who is alerted?"
+       "placeholder": "Short version: who is alerted first? The full scheme goes into Community Management below."
       },
       {
        "kind": "field",
@@ -1308,6 +1310,867 @@ export const CATALOG: Catalog = {
        "label": "Response Time SLA",
        "type": "text",
        "placeholder": "e.g. Respond to all comments within 2 hours (weekdays)"
+      }
+     ]
+    },
+    {
+     "title": "Community Guidelines",
+     "area": "Community Management · Session 12",
+     "hint": "Transfer 1. Write one line for each row of the slide “Community guidelines: one page, enforced”. Check every line against the common moderation mistakes. Your guidelines must fit on one page: create a one-pager of your netiquette and link it on your channel.",
+     "items": [
+      {
+       "kind": "field",
+       "id": "cm-gl-welcome",
+       "label": "What we welcome",
+       "type": "textarea",
+       "placeholder": "e.g. questions, criticism, ideas, sharing our posts"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-remove",
+       "label": "What we remove",
+       "type": "textarea",
+       "placeholder": "e.g. hate, spam, personal data, illegal content"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-answer",
+       "label": "How we answer",
+       "type": "text",
+       "placeholder": "e.g. within 24 hours on weekdays, signed with our first name"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-notice",
+       "label": "Notice and action",
+       "type": "textarea",
+       "placeholder": "How users report a comment, how fast you react, how they can appeal"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-escalation",
+       "label": "Escalation",
+       "type": "text",
+       "placeholder": "Who decides from Glasl stage 4 on (fill in after the crisis block)"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-transparency",
+       "label": "Transparency",
+       "type": "text",
+       "placeholder": "What is automated, when you use AI (fill in after the open task)"
+      },
+      {
+       "kind": "field",
+       "id": "cm-gl-onepager",
+       "label": "Link to your netiquette one-pager",
+       "type": "text",
+       "placeholder": "URL, and where it is pinned on each channel"
+      }
+     ]
+    },
+    {
+     "title": "Response Scheme",
+     "area": "Community Management · Session 12",
+     "hint": "Transfer 2. Build your scheme on the general response scheme from the lecture. Add one row for each branch and decide what happens there: thank, answer, correct, hide, delete or escalate. Then run ten messages you expect through it.",
+     "items": [
+      {
+       "kind": "table",
+       "id": "cm-rules",
+       "columns": [
+        "Branch of the scheme",
+        "Action",
+        "Who answers",
+        "Within",
+        "Template and signature",
+        ""
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t1-msg",
+       "label": "Message 1 · What the user writes",
+       "type": "textarea",
+       "placeholder": "e.g. Where exactly does my money go?"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t1-type",
+       "label": "Message 1 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t1-branch",
+       "label": "Message 1 · Branch it takes",
+       "type": "text",
+       "placeholder": "e.g. Negative, facts wrong"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t1-reply",
+       "label": "Message 1 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t2-msg",
+       "label": "Message 2 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t2-type",
+       "label": "Message 2 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t2-branch",
+       "label": "Message 2 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t2-reply",
+       "label": "Message 2 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t3-msg",
+       "label": "Message 3 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t3-type",
+       "label": "Message 3 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t3-branch",
+       "label": "Message 3 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t3-reply",
+       "label": "Message 3 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t4-msg",
+       "label": "Message 4 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t4-type",
+       "label": "Message 4 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t4-branch",
+       "label": "Message 4 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t4-reply",
+       "label": "Message 4 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t5-msg",
+       "label": "Message 5 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t5-type",
+       "label": "Message 5 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t5-branch",
+       "label": "Message 5 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t5-reply",
+       "label": "Message 5 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t6-msg",
+       "label": "Message 6 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t6-type",
+       "label": "Message 6 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t6-branch",
+       "label": "Message 6 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t6-reply",
+       "label": "Message 6 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t7-msg",
+       "label": "Message 7 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t7-type",
+       "label": "Message 7 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t7-branch",
+       "label": "Message 7 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t7-reply",
+       "label": "Message 7 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t8-msg",
+       "label": "Message 8 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t8-type",
+       "label": "Message 8 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t8-branch",
+       "label": "Message 8 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t8-reply",
+       "label": "Message 8 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t9-msg",
+       "label": "Message 9 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t9-type",
+       "label": "Message 9 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t9-branch",
+       "label": "Message 9 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t9-reply",
+       "label": "Message 9 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t10-msg",
+       "label": "Message 10 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t10-type",
+       "label": "Message 10 · User type",
+       "type": "select",
+       "options": [
+        "— user type —",
+        "Naive reader",
+        "Detail-questioner",
+        "Historically savvy pain in the arse",
+        "Know-it-all",
+        "Product tester",
+        "Fanboy",
+        "Dedicated moderator",
+        "Influencer",
+        "Spammer",
+        "Troll"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-t10-branch",
+       "label": "Message 10 · Branch it takes",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-t10-reply",
+       "label": "Message 10 · Our reply",
+       "type": "textarea"
+      }
+     ]
+    },
+    {
+     "title": "Crisis and Escalation Scheme",
+     "area": "Community Management · Session 12",
+     "hint": "Transfer 3. Set up three escalation levels as on the slide “Example of an escalation plan”: level 1, the moderator reacts alone; level 2, a defined contact person, e.g. at your partner NGO; level 3, the highest escalation level decides. Then name five critical comments that could hit your campaign and plan your first hour.",
+     "items": [
+      {
+       "kind": "field",
+       "id": "cm-l1-example",
+       "label": "Level 1 · Normal criticism · Example from your campaign",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l1-glasl",
+       "label": "Level 1 · Normal criticism · Typical Glasl stages",
+       "type": "text",
+       "placeholder": "e.g. 1 to 3"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l1-who",
+       "label": "Level 1 · Normal criticism · Who decides",
+       "type": "text",
+       "placeholder": "Name and role"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l1-reach",
+       "label": "Level 1 · Normal criticism · How to reach them",
+       "type": "text",
+       "placeholder": "e.g. phone, WhatsApp"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l1-time",
+       "label": "Level 1 · Normal criticism · Reaction time",
+       "type": "text",
+       "placeholder": "e.g. 1 hour"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l2-example",
+       "label": "Level 2 · Expert escalation · Example from your campaign",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l2-glasl",
+       "label": "Level 2 · Expert escalation · Typical Glasl stages",
+       "type": "text",
+       "placeholder": "e.g. 4 to 6"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l2-who",
+       "label": "Level 2 · Expert escalation · Who decides",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l2-reach",
+       "label": "Level 2 · Expert escalation · How to reach them",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l2-time",
+       "label": "Level 2 · Expert escalation · Reaction time",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l3-example",
+       "label": "Level 3 · Political discussion · Example from your campaign",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l3-glasl",
+       "label": "Level 3 · Political discussion · Typical Glasl stages",
+       "type": "text",
+       "placeholder": "e.g. 7 to 9"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l3-who",
+       "label": "Level 3 · Political discussion · Who decides",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l3-reach",
+       "label": "Level 3 · Political discussion · How to reach them",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-l3-time",
+       "label": "Level 3 · Political discussion · Reaction time",
+       "type": "text"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c1-text",
+       "label": "Comment 1 · What the user writes",
+       "type": "textarea",
+       "placeholder": "e.g. You say every euro arrives. Show us the figures."
+      },
+      {
+       "kind": "field",
+       "id": "cm-c1-attitude",
+       "label": "Comment 1 · Attitude",
+       "type": "select",
+       "options": [
+        "— attitude —",
+        "Win-win",
+        "Win-lose",
+        "Lose-lose"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c1-glasl",
+       "label": "Comment 1 · Glasl stage",
+       "type": "select",
+       "options": [
+        "— stage —",
+        "1 Hardening",
+        "2 Debate & polemics",
+        "3 Actions, not words",
+        "4 Images & coalitions",
+        "5 Loss of face",
+        "6 Threat strategies",
+        "7 Limited destruction",
+        "8 Fragmentation",
+        "9 Together into the abyss"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c1-level",
+       "label": "Comment 1 · Level",
+       "type": "select",
+       "options": [
+        "— level —",
+        "Level 1",
+        "Level 2",
+        "Level 3"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c1-reply",
+       "label": "Comment 1 · Our reply",
+       "type": "textarea",
+       "placeholder": "A reply that lowers the tension"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c2-text",
+       "label": "Comment 2 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c2-attitude",
+       "label": "Comment 2 · Attitude",
+       "type": "select",
+       "options": [
+        "— attitude —",
+        "Win-win",
+        "Win-lose",
+        "Lose-lose"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c2-glasl",
+       "label": "Comment 2 · Glasl stage",
+       "type": "select",
+       "options": [
+        "— stage —",
+        "1 Hardening",
+        "2 Debate & polemics",
+        "3 Actions, not words",
+        "4 Images & coalitions",
+        "5 Loss of face",
+        "6 Threat strategies",
+        "7 Limited destruction",
+        "8 Fragmentation",
+        "9 Together into the abyss"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c2-level",
+       "label": "Comment 2 · Level",
+       "type": "select",
+       "options": [
+        "— level —",
+        "Level 1",
+        "Level 2",
+        "Level 3"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c2-reply",
+       "label": "Comment 2 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c3-text",
+       "label": "Comment 3 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c3-attitude",
+       "label": "Comment 3 · Attitude",
+       "type": "select",
+       "options": [
+        "— attitude —",
+        "Win-win",
+        "Win-lose",
+        "Lose-lose"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c3-glasl",
+       "label": "Comment 3 · Glasl stage",
+       "type": "select",
+       "options": [
+        "— stage —",
+        "1 Hardening",
+        "2 Debate & polemics",
+        "3 Actions, not words",
+        "4 Images & coalitions",
+        "5 Loss of face",
+        "6 Threat strategies",
+        "7 Limited destruction",
+        "8 Fragmentation",
+        "9 Together into the abyss"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c3-level",
+       "label": "Comment 3 · Level",
+       "type": "select",
+       "options": [
+        "— level —",
+        "Level 1",
+        "Level 2",
+        "Level 3"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c3-reply",
+       "label": "Comment 3 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c4-text",
+       "label": "Comment 4 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c4-attitude",
+       "label": "Comment 4 · Attitude",
+       "type": "select",
+       "options": [
+        "— attitude —",
+        "Win-win",
+        "Win-lose",
+        "Lose-lose"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c4-glasl",
+       "label": "Comment 4 · Glasl stage",
+       "type": "select",
+       "options": [
+        "— stage —",
+        "1 Hardening",
+        "2 Debate & polemics",
+        "3 Actions, not words",
+        "4 Images & coalitions",
+        "5 Loss of face",
+        "6 Threat strategies",
+        "7 Limited destruction",
+        "8 Fragmentation",
+        "9 Together into the abyss"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c4-level",
+       "label": "Comment 4 · Level",
+       "type": "select",
+       "options": [
+        "— level —",
+        "Level 1",
+        "Level 2",
+        "Level 3"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c4-reply",
+       "label": "Comment 4 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c5-text",
+       "label": "Comment 5 · What the user writes",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-c5-attitude",
+       "label": "Comment 5 · Attitude",
+       "type": "select",
+       "options": [
+        "— attitude —",
+        "Win-win",
+        "Win-lose",
+        "Lose-lose"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c5-glasl",
+       "label": "Comment 5 · Glasl stage",
+       "type": "select",
+       "options": [
+        "— stage —",
+        "1 Hardening",
+        "2 Debate & polemics",
+        "3 Actions, not words",
+        "4 Images & coalitions",
+        "5 Loss of face",
+        "6 Threat strategies",
+        "7 Limited destruction",
+        "8 Fragmentation",
+        "9 Together into the abyss"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c5-level",
+       "label": "Comment 5 · Level",
+       "type": "select",
+       "options": [
+        "— level —",
+        "Level 1",
+        "Level 2",
+        "Level 3"
+       ]
+      },
+      {
+       "kind": "field",
+       "id": "cm-c5-reply",
+       "label": "Comment 5 · Our reply",
+       "type": "textarea"
+      },
+      {
+       "kind": "field",
+       "id": "cm-cr-triggers",
+       "label": "Triggers",
+       "type": "textarea",
+       "placeholder": "When do you call it a crisis? e.g. negative mentions 3× the weekly average, a media request"
+      },
+      {
+       "kind": "field",
+       "id": "cm-cr-firsthour",
+       "label": "First hour",
+       "type": "textarea",
+       "placeholder": "Acknowledge, verify, stop scheduled posts, prepare proof: who does what?"
+      },
+      {
+       "kind": "field",
+       "id": "cm-cr-holding",
+       "label": "Holding statement",
+       "type": "textarea",
+       "placeholder": "The first public reply, approved by your partner NGO"
+      }
+     ]
+    },
+    {
+     "title": "AI Ideas",
+     "area": "Community Management · Session 12",
+     "hint": "Open task. Look at your three schemes and note the steps AI could take over. For each idea, name the step, the tool and the person who checks the result.",
+     "items": [
+      {
+       "kind": "table",
+       "id": "cm-ai",
+       "columns": [
+        "Scheme",
+        "Step AI could take over",
+        "Tool",
+        "Who checks",
+        ""
+       ]
       }
      ]
     }
