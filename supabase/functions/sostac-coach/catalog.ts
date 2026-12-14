@@ -1315,7 +1315,7 @@ export const CATALOG: Catalog = {
     },
     {
      "title": "Community Guidelines",
-     "area": "Community Management · Session 12",
+     "area": "Community Management",
      "hint": "Transfer 1. Write one line for each row of the slide “Community guidelines: one page, enforced”. Check every line against the common moderation mistakes. Your guidelines must fit on one page: create a one-pager of your netiquette and link it on your channel.",
      "items": [
       {
@@ -1371,7 +1371,7 @@ export const CATALOG: Catalog = {
     },
     {
      "title": "Response Scheme",
-     "area": "Community Management · Session 12",
+     "area": "Community Management",
      "hint": "Transfer 2. Build your scheme on the general response scheme from the lecture. Add one row for each branch and decide what happens there: thank, answer, correct, hide, delete or escalate. Then run ten messages you expect through it.",
      "items": [
       {
@@ -1762,7 +1762,7 @@ export const CATALOG: Catalog = {
     },
     {
      "title": "Crisis and Escalation Scheme",
-     "area": "Community Management · Session 12",
+     "area": "Community Management",
      "hint": "Transfer 3. Set up three escalation levels as on the slide “Example of an escalation plan”: level 1, the moderator reacts alone; level 2, a defined contact person, e.g. at your partner NGO; level 3, the highest escalation level decides. Then name five critical comments that could hit your campaign and plan your first hour.",
      "items": [
       {
@@ -2158,7 +2158,7 @@ export const CATALOG: Catalog = {
     },
     {
      "title": "AI Ideas",
-     "area": "Community Management · Session 12",
+     "area": "Community Management",
      "hint": "Open task. Look at your three schemes and note the steps AI could take over. For each idea, name the step, the tool and the person who checks the result.",
      "items": [
       {
