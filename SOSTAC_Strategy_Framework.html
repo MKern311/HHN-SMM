@@ -2244,11 +2244,11 @@ function updateProgress() {
   const filled = [...all].filter(el => el.value.trim().length > 0).length;
   const pct = all.length ? Math.round((filled / all.length) * 100) : 0;
   document.getElementById('progressBar').style.width = pct + '%';
-  // phase bars: share of blocks that hold an answer
+  // phase bars: share of entries filled; the tick needs every block complete
   const status = phaseStatus();
   status.forEach(p => {
     const bar = document.getElementById('fill-' + p.i);
-    if (bar) bar.style.width = (p.total ? Math.round((p.done / p.total) * 100) : 0) + '%';
+    if (bar) bar.style.width = (p.entries ? Math.round((p.filled / p.entries) * 100) : 0) + '%';
   });
   updatePhaseCards(status);
 }
@@ -4666,11 +4666,64 @@ function migrateToolTables() {
 //  v9 — PROGRESS BY BLOCKS, WHAT OBJECTIVES BUILD ON
 // ══════════════════════════════════════════════════════════════════════════
 const PHASE_NAMES = ['', 'Situation', 'Objectives', 'Strategy', 'Tactics', 'Action', 'Control', 'Architecture'];
-/** A block counts once it holds any answer (dropdowns on their default do not count). */
-function blockFilled(sub) {
-  if ([...sub.querySelectorAll('input[type=text], textarea')].some(f => f.value.trim() && !f.closest('.legacy-row'))) return true;
-  if ([...sub.querySelectorAll('select')].some(s => s.selectedIndex > 0 && !s.closest('.model-switch'))) return true;
-  return [...sub.querySelectorAll('input[type=checkbox]')].some(c => c.checked);
+/*
+ * A block is complete only when every entry in it is filled (since 15.12.2026;
+ * before, one entry was enough). What counts as an entry:
+ * - every text field, text box and dropdown of the block; a dropdown on its
+ *   "— choose —" option is empty, a dropdown with a real default is answered;
+ * - every row of a table and every card the team keeps, in full: a table needs
+ *   at least one row, a campaign at least one phase row. Rows nobody needs are
+ *   removed, not left empty;
+ * - Content Calendar: at least MIN_POSTS posts here, or the place of the
+ *   external plan (SocialHub); with an external plan, empty rows here do not count.
+ * Not an entry: fields marked "(optional)", hidden fields of earlier versions,
+ * the model switch, and the phase dropdown of a milestone (the row's place
+ * already names the phase).
+ */
+function entryCounts(f) {
+  if (f.tagName === 'INPUT' && ['checkbox', 'radio', 'hidden', 'file', 'button', 'submit'].includes(f.type)) return false;
+  if (f.closest('.legacy-row, .model-switch')) return false;
+  if (f.classList.contains('tl-phase')) return false;
+  const row = f.closest('.form-row');
+  const label = row && row.querySelector('.form-label');
+  return !(label && /\(optional\)/i.test(label.textContent));
+}
+function entryFilled(f) {
+  return f.tagName === 'SELECT' ? f.value !== '' : f.value.trim().length > 0;
+}
+/** Rows of a table body, or cards of a card list. */
+function listRows(list) {
+  if (list.tagName === 'TBODY') return [...list.children].filter(tr => tr.tagName === 'TR' && !tr.classList.contains('phase-row-header'));
+  return [...list.children].filter(c => c.querySelector('input, textarea, select'));
+}
+function rowHasEntry(r) {
+  return [...r.querySelectorAll('input[type=text], textarea')].some(f => f.value.trim())
+    || [...r.querySelectorAll('select')].some(s => s.value !== '' && s.options[0] && s.options[0].value === '');
+}
+function blockCheck(sub) {
+  let total = 0, missing = 0, short = false, noRows = 0;
+  const count = f => { if (!entryCounts(f)) return; total++; if (!entryFilled(f)) missing++; };
+  const lists = [...sub.querySelectorAll('[id]')].filter(e => SAVED_TABLES.includes(e.id));
+  const calendar = sub.querySelector('#calendar-table');
+  const external = calendar ? val('cal-external') : '';
+  sub.querySelectorAll('input, textarea, select').forEach(f => {
+    if (f.id === 'cal-external' || lists.some(l => l.contains(f))) return;
+    count(f);
+  });
+  lists.forEach(l => {
+    let rows = listRows(l);
+    if (l === calendar && external) rows = rows.filter(rowHasEntry);
+    if (!rows.length) { if (!(l === calendar && external)) { total++; missing++; noRows++; } return; }
+    rows.forEach(r => {
+      r.querySelectorAll('input, textarea, select').forEach(count);
+      r.querySelectorAll('tbody').forEach(tb => { if (!listRows(tb).length) { total++; missing++; noRows++; } });
+    });
+  });
+  if (calendar) {
+    total++;
+    if (!external && listRows(calendar).length < MIN_POSTS) { missing++; short = true; }
+  }
+  return { total, missing, short, noRows, done: missing === 0 };
 }
 function phaseBlocks(i) {
   const panel = document.getElementById('tab-' + i);
@@ -4681,9 +4734,15 @@ function phaseBlocks(i) {
 function phaseStatus() {
   return PHASE_NAMES.map((name, i) => {
     if (!i) return null;
-    const blocks = phaseBlocks(i);
-    const open = blocks.filter(b => !blockFilled(b)).map(b => { const h = b.querySelector('h3'); return h ? h.childNodes[0].textContent.trim() : name; });
-    return { i, name, total: blocks.length, done: blocks.length - open.length, open };
+    const blocks = phaseBlocks(i).map(b => {
+      const h = b.querySelector('h3');
+      return Object.assign({ title: h ? h.childNodes[0].textContent.trim() : name }, blockCheck(b));
+    });
+    const openBlocks = blocks.filter(b => !b.done);
+    const entries = blocks.reduce((a, b) => a + b.total, 0);
+    const filled = blocks.reduce((a, b) => a + b.total - b.missing, 0);
+    return { i, name, total: blocks.length, done: blocks.length - openBlocks.length,
+      open: openBlocks.map(b => b.title), openBlocks, entries, filled };
   }).filter(Boolean);
 }
 function updatePhaseCards(status) {
@@ -4692,7 +4751,7 @@ function updatePhaseCards(status) {
     if (!card) return;
     let n = card.querySelector('.ov-count');
     if (!n) { n = document.createElement('div'); n.className = 'ov-count'; card.appendChild(n); }
-    n.textContent = p.done === p.total ? '✓ complete' : `${p.done} of ${p.total} blocks`;
+    n.textContent = p.done === p.total ? '✓ complete' : `${p.done} of ${p.total} blocks complete`;
     card.classList.toggle('complete', p.done === p.total);
     card.setAttribute('aria-label', `${p.name}: ${n.textContent}`);
   });
@@ -4702,12 +4761,18 @@ function updateDoneBox(status, problems) {
   if (!box) return;
   const open = status.filter(p => p.done < p.total);
   if (!open.length && !problems) {
-    box.innerHTML = '<strong>Your SOSTAC® Plan is complete!</strong><p>Every block of the six phases and the architecture holds an entry, and the cover sheet is complete. Review each section, then use Print / PDF.</p>';
+    box.innerHTML = '<strong>Your SOSTAC® Plan is complete!</strong><p>Every entry in the six phases and the architecture is filled, and the cover sheet is complete. Review each section, then use Print / PDF.</p>';
     box.classList.remove('open-items');
   } else {
-    const items = open.map(p => `<li><strong>${escHtml(p.name)}:</strong> ${p.open.map(escHtml).join(', ')}</li>`).join('');
+    const why = b => {
+      const empty = b.missing - b.noRows - (b.short ? 1 : 0);
+      return [empty ? `${empty} empty entr${empty === 1 ? 'y' : 'ies'}` : '',
+        b.noRows ? `${b.noRows === 1 ? 'a table' : b.noRows + ' tables'} without a row` : '',
+        b.short ? `fewer than ${MIN_POSTS} posts` : ''].filter(Boolean).join(', ');
+    };
+    const items = open.map(p => `<li><strong>${escHtml(p.name)}:</strong> ${p.openBlocks.map(b => escHtml(b.title === p.name ? why(b) : `${b.title} (${why(b)})`)).join('; ')}</li>`).join('');
     box.innerHTML = '<strong>Not complete yet</strong>' +
-      (items ? `<p>These blocks are still empty:</p><ul>${items}</ul>` : '') +
+      (items ? `<p>A block counts as complete when every entry in it is filled. Remove table rows you do not need. Still open:</p><ul>${items}</ul>` : '') +
       (problems ? `<p>${problems} required entr${problems === 1 ? 'y is' : 'ies are'} missing on the cover sheet (see Overview).</p>` : '');
     box.classList.add('open-items');
   }

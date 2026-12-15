@@ -1,6 +1,7 @@
 // Scenario tests for the SOSTAC® tool against the fake PostgREST (run from runner.html).
 // Each suite returns {name: true|false|detail}. Suites: runV8Suite (saving), runV9Suite (merge,
-// links, content), runV10Suite (rows, connector posts, hints), runV11Suite (Community Management).
+// links, content), runV10Suite (rows, connector posts, hints), runV11Suite (Community Management), runCompleteSuite (ticks only when complete),
+// runDozentSuite (lecturer overview ticks like the tool).
 window.PAGE = 'build/tool.html';
 window.set = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); };
 window.fresh = async function (code, row) {
@@ -270,5 +271,144 @@ window.runV11Suite = async function () {
   // the Action phase counts the four new blocks
   w.updateProgress();
   R.cm_blocks = (w.phaseStatus().find(p => p.name === 'Action') || {}).total === 8;
+  return R;
+};
+
+// A block is ticked only when every entry in it is filled (lecturer, 15.12.2026: the architecture
+// was ticked when only its top box held text).
+window.runCompleteSuite = async function () {
+  const R = {};
+  const d = w => w.document;
+  const card = (w, i) => d(w).querySelector(`.ov-card[onclick="showTab(${i})"]`);
+  const fillAll = root => root.querySelectorAll('input, textarea, select').forEach(f => {
+    if (f.tagName === 'SELECT') { if (f.value === '' && f.options.length > 1) f.selectedIndex = 1; }
+    else if (!['checkbox', 'radio', 'hidden', 'file'].includes(f.type) && !f.value.trim()) f.value = 'x';
+  });
+  let w = await fresh('cp1');
+  // a fresh plan has no complete block (before: Platform Strategy counted because of its three platform names)
+  R.fresh_nothing_complete = w.phaseStatus().every(p => p.done === 0);
+  // architecture: the top box alone is not enough, all ten boxes are
+  set(w, d(w).getElementById('arch-vision'), 'Warm meals for everyone in Heilbronn');
+  R.arch_top_box_only = !card(w, 7).classList.contains('complete') && /0 of 1/.test(card(w, 7).querySelector('.ov-count').textContent);
+  ['arch-tg1', 'arch-tg2', 'arch-tg3', 'arch-ch1', 'arch-ch2', 'arch-ch3', 'arch-op1', 'arch-op2'].forEach(id => set(w, d(w).getElementById(id), 'x'));
+  R.arch_nine_of_ten = !card(w, 7).classList.contains('complete');
+  set(w, d(w).getElementById('arch-op3'), 'x');
+  R.arch_all_ten = card(w, 7).classList.contains('complete') && /complete/.test(card(w, 7).querySelector('.ov-count').textContent);
+  // every block of every phase: all entries filled -> complete; one entry emptied again -> open
+  w.addReviewRow(); w.refreshPersonaSelects();
+  for (let i = 1; i <= 6; i++) w.phaseBlocks(i).forEach(fillAll);
+  w.refreshCampaignSelects();
+  fillAll(d(w).getElementById('calendar-table'));
+  d(w).getElementById('cal-external').value = '';
+  w.updateProgress();
+  const st = w.phaseStatus();
+  R.all_filled_all_complete = st.every(p => p.done === p.total) ? true : st.filter(p => p.done < p.total).map(p => p.name + ': ' + p.open.join(', ')).join(' | ');
+  const reopened = [];
+  for (let i = 1; i <= 7; i++) w.phaseBlocks(i).forEach(b => {
+    const f = [...b.querySelectorAll('input[type=text], textarea')].filter(w.entryCounts).pop();
+    if (!f) return;
+    const v = f.value; f.value = '';
+    if (w.blockCheck(b).done) reopened.push((b.querySelector('h3') || { textContent: 'Architecture' }).textContent.trim());
+    f.value = v;
+  });
+  R.one_empty_entry_opens_block = reopened.length ? 'stayed complete: ' + reopened.join(', ') : true;
+  // a dropdown on "— choose —" is an empty entry; the milestone phase dropdown is not one
+  const tl = d(w).getElementById('timeline-table').closest('.subsection');
+  tl.querySelectorAll('.tl-phase').forEach(s => { s.value = ''; });
+  const cmc = d(w).getElementById('cm-c3-level'); cmc.value = '';
+  R.select_placeholder_open = !w.blockCheck(cmc.closest('.subsection')).done && w.blockCheck(tl).done;
+  cmc.value = '2';
+  // fields marked (optional) do not count
+  d(w).getElementById('lis-log').value = '';
+  R.optional_not_required = w.blockCheck(d(w).getElementById('lis-approach').closest('.subsection')).done;
+  // tables: a kept row counts in full, a table needs one row, a campaign needs one phase row
+  const pil = d(w).getElementById('pillars-table');
+  w.addPillarRow();
+  R.empty_extra_row_open = !w.blockCheck(pil.closest('.subsection')).done;
+  pil.lastElementChild.remove();
+  R.removed_row_complete = w.blockCheck(pil.closest('.subsection')).done;
+  const rev = d(w).getElementById('review-table');
+  const keep = [...rev.children]; keep.forEach(tr => tr.remove());
+  const rc = w.blockCheck(rev.closest('.subsection'));
+  R.table_without_row_open = !rc.done && rc.noRows === 1;
+  keep.forEach(tr => rev.appendChild(tr));
+  const camp = d(w).querySelector('#campaign-list tbody');
+  const phases = [...camp.children]; phases.forEach(tr => tr.remove());
+  R.campaign_without_phase_open = !w.blockCheck(camp.closest('.subsection')).done;
+  phases.forEach(tr => camp.appendChild(tr));
+  // content calendar: twenty posts here, or the external plan named
+  const cal = d(w).getElementById('calendar-table');
+  const calBlock = cal.closest('.subsection');
+  const spare = [...cal.children].slice(15); spare.forEach(tr => tr.remove());
+  const c15 = w.blockCheck(calBlock);
+  R.calendar_15_posts_open = !c15.done && c15.short;
+  d(w).getElementById('cal-external').value = 'SocialHub calendar, shared with the lecturer';
+  R.calendar_external_ok = w.blockCheck(calBlock).done;
+  w.addCalendarRow(3);
+  R.calendar_external_empty_rows_ignored = w.blockCheck(calBlock).done;
+  cal.lastElementChild.querySelector('input[type=text]').value = '12.12.';
+  R.calendar_external_started_row_open = !w.blockCheck(calBlock).done;
+  // the open list names the block and what is missing
+  d(w).getElementById('arch-op3').value = '';
+  w.updateProgress(); w.updateDoneBox(w.phaseStatus(), 0);
+  const box = d(w).getElementById('done-box');
+  R.done_box_names_missing = box.classList.contains('open-items') && /Architecture:\s*1 empty entry/.test(box.textContent)
+    && /Content Calendar \(\d+ empty entr/.test(box.textContent);
+  R.bar_shows_share = parseInt(d(w).getElementById('fill-7').style.width, 10) === 90;
+  return R;
+};
+
+// The lecturer overview (dozent.html) ticks the same blocks as the tool, on the stored plan.
+window.runDozentSuite = async function () {
+  const R = {};
+  const html = await (await fetch('../dozent.html', { cache: 'no-store' })).text();
+  const a = html.indexOf('// >>> completeness'), b = html.indexOf('// <<< completeness');
+  if (a < 0 || b < 0) return { markers_found: false };
+  const blockStatus = new Function(html.slice(a, b) + '\nreturn blockStatus;')();
+  const W = {}; new Function('window', await (await fetch('../dozent-catalog.js', { cache: 'no-store' })).text())(W);
+  const cat = W.SOSTAC_CATALOG;
+  const KEYS = ['situation', 'objectives', 'strategy', 'tactics', 'action', 'control', 'architecture'];
+  const compare = (w, data) => {
+    const diffs = [];
+    w.phaseStatus().forEach((p, i) => {
+      const sec = cat.sections.find(s => s.key === KEYS[i]);
+      const tool = w.phaseBlocks(p.i).map(x => w.blockCheck(x).done);
+      const lect = sec.blocks.map(x => blockStatus(data, x).done);
+      if (JSON.stringify(tool) !== JSON.stringify(lect)) diffs.push(`${p.name}: tool ${tool.map(Number).join('')} vs overview ${lect.map(Number).join('')}`);
+    });
+    return diffs.length ? diffs.join(' | ') : true;
+  };
+  const plans = await (await fetch('fixtures/plans.json', { cache: 'no-store' })).json();
+  const counts = [];
+  for (const p of plans) {
+    localStorage.clear();
+    const w = await loadFrame(PAGE + '?r=' + Date.now());
+    w.__fake.setRow(p.group_id, p.data, Date.parse(p.last_saved));
+    w.document.getElementById('groupIdInput').value = p.group_id;
+    await w.initGroup(); await sleep(1500);
+    R['same_ticks_' + p.group_id] = compare(w, p.data);
+    counts.push(w.phaseStatus().reduce((s, x) => s + x.done, 0));
+  }
+  // a plan with every entry filled, then with single gaps
+  const w = await fresh('cp2');
+  const fillAll = root => root.querySelectorAll('input, textarea, select').forEach(f => {
+    if (f.tagName === 'SELECT') { if (f.value === '' && f.options.length > 1) f.selectedIndex = 1; }
+    else if (!['checkbox', 'radio', 'hidden', 'file'].includes(f.type) && !f.value.trim()) f.value = 'x';
+  });
+  w.addReviewRow(); w.refreshPersonaSelects();
+  for (let i = 1; i <= 7; i++) w.phaseBlocks(i).forEach(fillAll);
+  w.refreshCampaignSelects(); fillAll(w.document.getElementById('calendar-table'));
+  w.document.getElementById('cal-external').value = '';
+  R.full_plan_same = compare(w, w.collectData());
+  w.document.getElementById('arch-op3').value = '';
+  w.document.getElementById('cm-c4-level').value = '';
+  w.document.getElementById('pillars-table').lastElementChild.querySelector('textarea').value = '';
+  R.gaps_same = compare(w, w.collectData());
+  [...w.document.querySelectorAll('#calendar-table > tr')].slice(12).forEach(tr => tr.remove());
+  R.short_calendar_same = compare(w, w.collectData());
+  w.document.getElementById('cal-external').value = 'SocialHub';
+  w.addCalendarRow(2);
+  R.external_calendar_same = compare(w, w.collectData());
+  R.fixture_blocks_complete = counts.join(' ');
   return R;
 };

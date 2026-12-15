@@ -80,12 +80,15 @@ async function runAll() {
   const st = document.getElementById('status');
   for (const [name, fn] of [['Saving (v8)', runV8Suite], ['Merge, links, content (v9)', runV9Suite],
                             ['Rows, connector posts, hints (v10)', runV10Suite],
-                            ['Community Management (v11)', runV11Suite], ['Round trip of all fixture plans', roundtrip]]) {
+                            ['Community Management (v11)', runV11Suite], ['Ticks only when complete (v11)', runCompleteSuite],
+                            ['Lecturer overview ticks like the tool', runDozentSuite],
+                            ['Round trip of all fixture plans', roundtrip]]) {
     st.textContent = 'running: ' + name + ' …';
     try {
       const r = await fn();
       if (r.dialog_label) r.dialog_label = !!r.dialog_label;   // a label, not a check
       if (typeof r.phase_cards === 'string') r.phase_cards = /of \d+ blocks|complete/.test(r.phase_cards);
+      if (typeof r.fixture_blocks_complete === 'string') { console.log('complete blocks per fixture plan:', r.fixture_blocks_complete); delete r.fixture_blocks_complete; }
       show(name, r);
     } catch (e) { show(name, { error: String(e && e.stack || e) }); }
   }

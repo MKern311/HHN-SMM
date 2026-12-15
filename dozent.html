@@ -58,11 +58,11 @@
     <thead><tr>
       <th data-k="code">Code</th><th data-k="team">Team</th><th data-k="org">Organisation</th>
       <th data-k="members">Members</th><th data-k="saved">Last saved</th><th data-k="tool">Tool</th>
-      <th data-k="posts">Posts</th><th data-k="total">Blocks filled</th><th>S · O · S · T · A · C · Arch</th>
+      <th data-k="posts">Posts</th><th data-k="total">Blocks complete</th><th>S · O · S · T · A · C · Arch</th>
     </tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
-  <div class="legend">Phase boxes: share of blocks with an entry — grey none, light up to half, middle more than half, dark all.</div>
+  <div class="legend">Phase boxes: share of complete blocks (a block is complete when every entry in it is filled) — grey none, light up to half, middle more than half, dark all.</div>
   <div id="detail"></div>
 </main>
 <script src="dozent-catalog.js"></script>
@@ -74,28 +74,69 @@ const PHASES = ['situation', 'objectives', 'strategy', 'tactics', 'action', 'con
 let plans = [], sortKey = 'saved', sortDir = -1, selected = null;
 
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// >>> completeness — the same rule as the tool's blockCheck, applied to the stored plan
+// (since 15.12.2026: a block is complete only when every entry in it is filled).
 const UNANSWERED = /^—(\s.*\s—)?$/;
-
-/** Does a stored table hold any answer? (defaults and row numbers do not count) */
-function tableHasContent(html) {
-  if (typeof html !== 'string' || !html) return false;
-  const doc = new DOMParser().parseFromString('<table><tbody>' + html + '</tbody></table>', 'text/html');
-  if ([...doc.querySelectorAll('input')].some(i => !['checkbox', 'radio', 'hidden', 'file'].includes((i.getAttribute('type') || 'text')) && (i.getAttribute('value') || '').trim())) return true;
-  if ([...doc.querySelectorAll('textarea')].some(t => t.textContent.trim())) return true;
-  return [...doc.querySelectorAll('select')].some(s => {
-    const opts = [...s.querySelectorAll('option')];
-    const i = opts.findIndex(o => o.hasAttribute('selected'));
-    return i > 0 && !UNANSWERED.test(opts[i].textContent.trim());
-  });
+const MIN_POSTS = 20;
+/** Rows of a stored table, or cards of a stored card list. */
+function storedRows(kind, html) {
+  if (typeof html !== 'string' || !html.trim()) return [];
+  const cards = kind !== 'table';
+  const doc = new DOMParser().parseFromString(cards ? '<div id="r">' + html + '</div>'
+    : '<table><tbody id="r">' + html + '</tbody></table>', 'text/html');
+  const root = doc.getElementById('r');
+  if (!root) return [];
+  return cards ? [...root.children].filter(c => c.querySelector('input, textarea, select'))
+    : [...root.children].filter(tr => tr.tagName === 'TR' && !tr.classList.contains('phase-row-header'));
 }
-function itemFilled(d, it) {
-  if (it.kind === 'field') {
-    if (it.id === 'funnel-model') return false;
-    const v = d[it.id] == null ? '' : String(d[it.id]).trim();
-    return !!v && !(it.type === 'select' && UNANSWERED.test(v));
+/** One stored field: true = filled, false = empty, null = not an entry. */
+function storedEntry(f) {
+  if (f.tagName === 'INPUT' && ['checkbox', 'radio', 'hidden', 'file', 'button', 'submit']
+    .includes((f.getAttribute('type') || 'text').toLowerCase())) return null;
+  if (f.closest('.legacy-row, .model-switch') || f.classList.contains('tl-phase')) return null;
+  if (f.tagName === 'TEXTAREA') return !!f.textContent.trim();
+  if (f.tagName === 'SELECT') {
+    const opts = [...f.querySelectorAll('option')];
+    const o = opts.find(x => x.hasAttribute('selected')) || opts[0];
+    if (!o) return false;
+    const v = o.hasAttribute('value') ? o.getAttribute('value') : o.textContent;
+    return v.trim() !== '' && !UNANSWERED.test(o.textContent.trim());
   }
-  return tableHasContent(d['__table__' + it.id]);
+  return !!(f.getAttribute('value') || '').trim();
 }
+function storedRowHasEntry(r) {
+  return [...r.querySelectorAll('input, textarea')].some(f => (f.tagName === 'TEXTAREA' || (f.getAttribute('type') || 'text') === 'text') && storedEntry(f))
+    || [...r.querySelectorAll('select')].some(s => {
+      const opts = [...s.querySelectorAll('option')];
+      return opts[0] && opts[0].getAttribute('value') === '' && storedEntry(s);
+    });
+}
+function blockStatus(d, b) {
+  let total = 0, missing = 0;
+  const hasCal = b.items.some(it => it.id === 'calendar-table');
+  const external = hasCal ? String(d['cal-external'] == null ? '' : d['cal-external']).trim() : '';
+  b.items.forEach(it => {
+    if (it.kind === 'field') {
+      if (['funnel-model', 'cal-external'].includes(it.id) || ['hidden', 'radio', 'checkbox'].includes(it.type)
+        || /\(optional\)/i.test(it.label || '')) return;
+      total++;
+      const v = d[it.id] == null ? '' : String(d[it.id]).trim();
+      if (!v || UNANSWERED.test(v)) missing++;
+      return;
+    }
+    const cal = it.id === 'calendar-table';
+    let rows = storedRows(it.kind, d['__table__' + it.id]);
+    if (cal && external) rows = rows.filter(storedRowHasEntry);
+    if (!rows.length) { if (!(cal && external)) { total++; missing++; } return; }
+    rows.forEach(r => {
+      r.querySelectorAll('input, textarea, select').forEach(f => { const e = storedEntry(f); if (e === null) return; total++; if (!e) missing++; });
+      r.querySelectorAll('tbody').forEach(tb => { if (![...tb.children].some(tr => tr.tagName === 'TR')) { total++; missing++; } });
+    });
+  });
+  if (hasCal) { total++; if (!external && storedRows('table', d['__table__calendar-table']).length < MIN_POSTS) missing++; }
+  return { total, missing, done: missing === 0 };
+}
+// <<< completeness
 function analyse(row) {
   const d = row.data || {};
   const own = d.__meta__ && d.__meta__.app === 'sostac-smm-hhn';
@@ -115,7 +156,7 @@ function analyse(row) {
   const phases = PHASES.map(key => {
     const sec = SOSTAC_CATALOG.sections.find(s => s.key === key);
     const blocks = sec ? sec.blocks : [];
-    const open = blocks.filter(b => !b.items.some(it => itemFilled(d, it))).map(b => b.title);
+    const open = blocks.filter(b => !blockStatus(d, b).done).map(b => b.title);
     return { key, title: sec ? sec.title : key, total: blocks.length, done: blocks.length - open.length, open };
   });
   const done = phases.reduce((a, p) => a + p.done, 0), total = phases.reduce((a, p) => a + p.total, 0);
@@ -170,7 +211,7 @@ function showDetail() {
   box.innerHTML = `<div class="detail"><h2>${esc(p.team || p.code)}</h2>
     <div>Code <code>${esc(p.code)}</code> · ${esc(p.org || 'no organisation')} · members: ${esc(p.members.join(', ') || '—')}
       · <a href="SOSTAC_Strategy_Framework.html#code=${encodeURIComponent(p.code)}" target="_blank" rel="noopener">open in the tool</a></div>
-    <p>Still empty:</p><ul>${p.phases.filter(ph => ph.open.length).map(ph => `<li><strong>${esc(ph.title.split('—')[0].trim())}:</strong> ${ph.open.map(esc).join(', ')}</li>`).join('') || '<li>nothing — every block has an entry</li>'}</ul></div>`;
+    <p>Not complete yet:</p><ul>${p.phases.filter(ph => ph.open.length).map(ph => `<li><strong>${esc(ph.title.split('—')[0].trim())}:</strong> ${ph.open.map(esc).join(', ')}</li>`).join('') || '<li>nothing — every block is complete</li>'}</ul></div>`;
 }
 /** The table as shown (filter and sort applied), for Excel: semicolons, UTF-8 with BOM. */
 function exportCsv() {
@@ -178,7 +219,7 @@ function exportCsv() {
   const test = document.getElementById('showTest').checked;
   const list = plans.filter(p => test || !/^(zz-|__)/.test(p.code))
     .filter(p => !q || [p.code, p.team, p.org].join(' ').toLowerCase().includes(q));
-  const head = ['Code', 'Team', 'Organisation', 'Members', 'Last saved', 'Tool', 'Posts', 'Blocks filled', 'Blocks total']
+  const head = ['Code', 'Team', 'Organisation', 'Members', 'Last saved', 'Tool', 'Posts', 'Blocks complete', 'Blocks total']
     .concat(PHASES.map(k => k[0].toUpperCase() + k.slice(1)));
   const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const lines = [head.map(cell).join(';')].concat(list.map(p => [p.code, p.team, p.org, p.members.length, fmt(p.saved), p.tool,
